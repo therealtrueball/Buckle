@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Buckle">
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkJ1Y2tsZSAtIERpZ2l0YWwgQmVsdCBCdWNrbGUiLAogICJzaG9ydF9uYW1lIjogIkJ1Y2tsZSIsCiAgImRlc2NyaXB0aW9uIjogIllvdXIgRGlnaXRhbCBCZWx0IEJ1Y2tsZSBBcHAiLAogICJzdGFydF91cmwiOiAiLiIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiIzAwMDAwMCIsCiAgInRoZW1lX2NvbG9yIjogIiM2NjdlZWEiLAogICJvcmllbnRhdGlvbiI6ICJsYW5kc2NhcGUiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJSFpwWlhkQ2IzZzlJakFnTUNBeE1qZ2dNVEk0SWo0OGNtVmpkQ0IzYVdSMGFEMGlNVEk0SWlCb1pXbG5hSFE5SWpFeU9DSWdabWxzYkQwaUl6WTJOMlZsWVNJdlBqeDBaWGgwSUhnOUlqWTBJaUI1UFNJMk5DSWdabWx1ZEMxemFYcGxQU0kyTkNJZ1ptbHNiRDBpSXpabVpqWm1aaUkrOEowOEwzUmxlSFErUEM5emRtYysiLAogICAgICAic2l6ZXMiOiAiMTI4eDEyOCIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiCiAgICB9LAogICAgewogICAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjRiV3h1Y3owaWFIUjBjRG92TDNkM2R5NTNNeTV2Y21jdk1qQXdNQzl6ZG1jaUlIWnBaWGRDYjNnOUlqQWdNQ0F4TWpnZ01USTRJajQ4Y21WamRDQjNhV1IwYUQwaU1USTRJaUJvWldsbmFIUTlJakV5T0NJZ1ptbHNiRDBpSXpZMk4yVmxZU0l2UGp4MFpYaDBJSGc5SWpZMElpQjVQU0kyTkNJZ1ptOXVkQzF6YVhwbFBTSTJOQ0lnWm1sc2JEMGlJelptWmpabVppSStqcHdQQzkwWlhoMFBqd3ZjM1puUGc9PSIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIsCiAgICAgICJwdXJwb3NlIjogImFueSBtYXNrYWJsZSIKICAgIH0KICBdCn0=">
+    <title>Buckle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        #setupScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        #displayScreen {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tagline {
+            font-size: 18px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .preset-item {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+            border: 3px solid transparent;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preset-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .preset-item.selected {
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(255,215,0,0.5);
+        }
+
+        .preset-item canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .upload-btn {
+            background: #fff;
+            color: #667eea;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+
+        .upload-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .display-btn {
+            background: #ffd700;
+            color: #000;
+            border: none;
+            padding: 18px 50px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(255,215,0,0.4);
+        }
+
+        .display-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .display-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #displayImage {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: #fff;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .orientation-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 20px;
+            display: none;
+            z-index: 5;
+        }
+
+        .install-prompt {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            max-width: 400px;
+            text-align: center;
+            font-size: 14px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .install-prompt.hidden {
+            display: none;
+        }
+
+        @media (orientation: portrait) {
+            #displayScreen.active .orientation-hint {
+                display: block;
+            }
+            #displayScreen.active #displayImage {
+                filter: blur(10px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="setupScreen">
+        <div class="logo">💎 Buckle</div>
+        <div class="tagline">Your Digital Belt Buckle</div>
+        
+        <div class="gallery" id="gallery"></div>
+        
+        <label for="fileInput" class="upload-btn">
+            📤 Upload Your Own
+        </label>
+        <input type="file" id="fileInput" accept="image/*">
+        
+        <button class="display-btn" id="displayBtn" disabled>
+            ✨ Display on Buckle
+        </button>
+
+        <div class="install-prompt" id="installPrompt">
+            💡 Tip: Add Buckle to your home screen for quick access!
+        </div>
+    </div>
+
+    <div id="displayScreen">
+        <button class="close-btn" id="closeBtn">×</button>
+        <img id="displayImage" alt="Belt Buckle Display">
+        <div class="orientation-hint">
+            🔄 Please rotate your phone horizontally
+        </div>
+    </div>
+
+    <script>
+        let wakeLock = null;
+        let selectedImage = null;
+        let deferredPrompt;
+
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `
+                    self.addEventListener('install', (e) => {
+                        e.waitUntil(
+                            caches.open('buckle-v1').then((cache) => {
+                                return cache.addAll(['/']);
+                            })
+                        );
+                    });
+                    
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(
+                            caches.match(e.request).then((response) => {
+                                return response || fetch(e.request);
+                            })
+                        );
+                    });
+                `;
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                navigator.serviceWorker.register(swUrl);
+            });
+        }
+
+        // Handle install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installPrompt').classList.remove('hidden');
+        });
+
+        // Preset designs
+        const presets = [
+            { name: 'Gold Money', generator: drawGoldMoney },
+            { name: 'Diamond Star', generator: drawDiamondStar },
+            { name: 'Crown', generator: drawCrown },
+            { name: 'Lightning', generator: drawLightning }
+        ];
+
+        function drawGoldMoney(canvas) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = 800;
+            canvas.height = 800;
+            
+            // Background
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 800, 800);
+            
+            // Outer glow
+            const gradient = ctx.createRadialGradient(400, 400, 100, 400, 400, 350);
+            gradient.addColorStop(0, 'rgba(255, 215, 0, 0.3)');
+            gradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 800, 800);
+            
+            // Dollar sign with gold gradient
+            const goldGradient = ctx.createLinearGradient(0, 200, 0, 600);
+            goldGradient.addColorStop(0, '#FFD700');
+            goldGradient.addColorStop(0.5, '#FFA500');
+            goldGradient.addColorStop(1, '#FF8C00');
+            
+            ctx.fillStyle = goldGradient;
+            ctx.font = 'bold 400px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('$', 400, 400);
+            
+            // Add shine effect
+            ctx.strokeStyle = '#FFED4E';
+            ctx.lineWidth = 8;
+            ctx.font = 'bold 400px Arial';
+            ctx.strokeText('$', 400, 400);
+            
+            // Add diamond sparkles
+            drawSparkle(ctx, 250, 250, 30);
+            drawSparkle(ctx, 550, 250, 25);
+            drawSparkle(ctx, 250, 550, 25);
+            drawSparkle(ctx, 550, 550, 30);
+            drawSparkle(ctx, 400, 150, 20);
+            drawSparkle(ctx, 400, 650, 20);
+        }
+
+        function drawSparkle(ctx, x, y, size) {
+            ctx.fillStyle = '#fff';
+            ctx.shadowColor = '#fff';
+            ctx.shadowBlur = 20;
+            
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const angle = (i * Math.PI) / 4;
+                const radius = i % 2 === 0 ? size : size / 3;
+                const px = x + Math.cos(angle) * radius;
+                const py = y + Math.sin(angle) * radius;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawDiamondStar(canvas) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = 800;
+            canvas.height = 800;
+            
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 800, 800);
+            
+            // Large diamond
+            const gradient = ctx.createLinearGradient(0, 200, 0, 600);
+            gradient.addColorStop(0, '#B9F2FF');
+            gradient.addColorStop(0.5, '#00CED1');
+            gradient.addColorStop(1, '#4169E1');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.moveTo(400, 150);
+            ctx.lineTo(600, 400);
+            ctx.lineTo(400, 650);
+            ctx.lineTo(200, 400);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            
+            // Inner facets
+            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(400, 150);
+            ctx.lineTo(400, 650);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(200, 400);
+            ctx.lineTo(600, 400);
+            ctx.stroke();
+        }
+
+        function drawCrown(canvas) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = 800;
+            canvas.height = 800;
+            
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 800, 800);
+            
+            const gradient = ctx.createLinearGradient(0, 300, 0, 550);
+            gradient.addColorStop(0, '#FFD700');
+            gradient.addColorStop(1, '#FFA500');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.moveTo(200, 550);
+            ctx.lineTo(250, 350);
+            ctx.lineTo(320, 450);
+            ctx.lineTo(400, 300);
+            ctx.lineTo(480, 450);
+            ctx.lineTo(550, 350);
+            ctx.lineTo(600, 550);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.strokeStyle = '#FFED4E';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+            
+            // Jewels
+            const jewels = [[250, 350], [400, 300], [550, 350]];
+            jewels.forEach(([x, y]) => {
+                ctx.fillStyle = '#FF1493';
+                ctx.beginPath();
+                ctx.arc(x, y, 20, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawLightning(canvas) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = 800;
+            canvas.height = 800;
+            
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 800, 800);
+            
+            const gradient = ctx.createLinearGradient(350, 150, 450, 650);
+            gradient.addColorStop(0, '#FFFF00');
+            gradient.addColorStop(0.5, '#FFD700');
+            gradient.addColorStop(1, '#FFA500');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.moveTo(450, 150);
+            ctx.lineTo(350, 400);
+            ctx.lineTo(420, 400);
+            ctx.lineTo(350, 650);
+            ctx.lineTo(500, 350);
+            ctx.lineTo(430, 350);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.shadowColor = '#FFFF00';
+            ctx.shadowBlur = 30;
+            ctx.fill();
+        }
+
+        // Generate preset thumbnails
+        const gallery = document.getElementById('gallery');
+        presets.forEach((preset, index) => {
+            const div = document.createElement('div');
+            div.className = 'preset-item';
+            const canvas = document.createElement('canvas');
+            preset.generator(canvas);
+            div.appendChild(canvas);
+            div.onclick = () => selectPreset(index, canvas.toDataURL());
+            gallery.appendChild(div);
+        });
+
+        function selectPreset(index, dataUrl) {
+            document.querySelectorAll('.preset-item').forEach((item, i) => {
+                item.classList.toggle('selected', i === index);
+            });
+            selectedImage = dataUrl;
+            document.getElementById('displayBtn').disabled = false;
+        }
+
+        // File upload
+        document.getElementById('fileInput').onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    selectedImage = event.target.result;
+                    document.querySelectorAll('.preset-item').forEach(item => {
+                        item.classList.remove('selected');
+                    });
+                    document.getElementById('displayBtn').disabled = false;
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // Display button
+        document.getElementById('displayBtn').onclick = async () => {
+            if (!selectedImage) return;
+            
+            document.getElementById('displayImage').src = selectedImage;
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('displayScreen').style.display = 'block';
+            document.getElementById('displayScreen').classList.add('active');
+            
+            // Request wake lock to keep screen on
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) {
+                console.log('Wake Lock error:', err);
+            }
+
+            // Try to go fullscreen
+            try {
+                if (document.documentElement.requestFullscreen) {
+                    await document.documentElement.requestFullscreen();
+                }
+            } catch (err) {
+                console.log('Fullscreen error:', err);
+            }
+        };
+
+        // Close button
+        document.getElementById('closeBtn').onclick = async () => {
+            document.getElementById('displayScreen').style.display = 'none';
+            document.getElementById('displayScreen').classList.remove('active');
+            document.getElementById('setupScreen').style.display = 'flex';
+            
+            // Release wake lock
+            if (wakeLock) {
+                await wakeLock.release();
+                wakeLock = null;
+            }
+
+            // Exit fullscreen
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            }
+        };
+
+        // Auto-select first preset
+        selectPreset(0, presets[0].generator);
+    </script>
+</body>
+</html>
